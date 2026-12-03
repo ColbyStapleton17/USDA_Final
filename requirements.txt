@@ -1,0 +1,10 @@
+streamlit>=1.40
+pandas>=2.2
+numpy>=1.26
+plotly>=5.20
+statsmodels>=0.14
+scikit-learn>=1.4
+groq>=0.30
+openpyxl>=3.1
+pycountry-convert>=0.7
+matplotlib>=3.8
