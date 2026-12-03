@@ -1,0 +1,69 @@
+{
+  "profiles": {
+    "P1 Program Seeker": {
+      "who": "US visitors on Grants & Loans or Veterans pages; 62% on mobile; most task-focused audience.",
+      "drivers": "Content area (strongest positive effect), US origin. Mobile trails desktop by about 11 points on Grants & Loans.",
+      "service": "AI Program Finder: a guided eligibility assistant (\"I am a beginning farmer in Iowa, what loans fit?\") that ends in a direct 'Start application / Find your local office' link.",
+      "action": "Protect what works; make the mobile path as short as desktop (sticky 'Apply' and 'Contact your office' buttons, fewer scroll-heavy tables).",
+      "priority": "Sustain"
+    },
+    "P2 Mobile News Follower": {
+      "who": "US mobile and tablet readers of Press Releases; highest returning share (45%).",
+      "drivers": "Content area x device interaction: Press Releases is the one page where mobile beats desktop by ~21 points.",
+      "service": "Opt-in news alerts (email/SMS/RSS by topic and state) and an AI 'news digest' summary.",
+      "action": "Keep the mobile layout as the template for other news pages.",
+      "priority": "Sustain"
+    },
+    "P3 Desktop Homepage Navigator": {
+      "who": "US desktop visitors landing on the homepage; the largest human segment (2.4M sessions).",
+      "drivers": "Desktop and US origin both lift engagement; homepage is a router, so exit rate stays high (66%).",
+      "service": "AI-enhanced site search with 'top tasks' answers (programs, loans, disaster help, SNAP) on the homepage.",
+      "action": "Monitor; use as the benchmark that mobile homepage visitors should reach.",
+      "priority": "Monitor"
+    },
+    "P4 Mobile Homepage Navigator": {
+      "who": "US mobile visitors landing on the homepage (2.3M sessions, 31% of human traffic).",
+      "drivers": "Device is the #2 driver: mobile homepage engagement is 52% vs 65% on desktop; exit rate 80%.",
+      "service": "Mobile 'What do you need today?' top-task menu plus a chatbot entry point that routes to the right program page.",
+      "action": "Highest-volume fix: closing half the mobile-desktop gap would add roughly 150,000 engaged sessions a year.",
+      "priority": "Priority 2"
+    },
+    "P5 Desktop News Scanner": {
+      "who": "US desktop readers of the Press Releases listing (0.23M sessions).",
+      "drivers": "Content area x device: desktop press readers engage 14 points less than mobile readers.",
+      "service": "Plain-language AI summaries on the listing page, with topic and state filters.",
+      "action": "Add 2-line summaries and filters to the listing; test against current layout.",
+      "priority": "Priority 4"
+    },
+    "P6 Consumer Label Checker": {
+      "who": "Visitors to the Product of USA labeling page; mostly US, 41% mobile.",
+      "drivers": "Mobile engagement 44% vs 58% desktop; exit rate 82% (people leave without the answer).",
+      "service": "Label Q&A assistant: 'Can this be labeled Product of USA?' with a yes/no decision flow and plain-language examples.",
+      "action": "Small audience, low cost: add an FAQ block and decision flow on mobile.",
+      "priority": "Priority 5"
+    },
+    "P7 International Visitor": {
+      "who": "Human visitors outside the US on the homepage, press, programs and labeling pages (0.92M sessions).",
+      "drivers": "Visitor region is the #3 driver: Asia-Pacific (35%) and Europe (41%) engage far less than the US (59%).",
+      "service": "Multilingual AI assistant and an 'International visitors' pathway (trade, exports, Foreign Agricultural Service).",
+      "action": "Route international visitors to trade content instead of US-only program pages.",
+      "priority": "Priority 3"
+    },
+    "P8 Radio Listener": {
+      "who": "Human visitors to the USDA Radio page (1.25M sessions after removing 85% of Radio traffic as likely automated).",
+      "drivers": "Content area is the #1 driver and Radio has the lowest effect of all pages (36% engagement, 64% bounce).",
+      "service": "Embedded player with transcripts, episode search and podcast feeds; AI episode summaries.",
+      "action": "Biggest engagement gap (~228,000 engaged sessions short of the average). Pair redesign with bot mitigation.",
+      "priority": "Priority 1"
+    }
+  },
+  "roadmap": [
+    {"rank": 1, "driver": "Content area (36.6% of explained variation)", "initiative": "Fix the Radio page and protect analytics from automated traffic", "detail": "Redesign Radio (player, transcripts, searchable episodes). Add bot filtering: GA4 internal/known-bot filters, WAF rate limits and alerts on country spikes so dashboards reflect people.", "horizon": "0-3 months"},
+    {"rank": 2, "driver": "Device (11.4%)", "initiative": "Mobile-first homepage with an AI top-task assistant", "detail": "Top-task menu and chatbot entry point on the mobile homepage, routing to programs, loans, disaster help and nutrition assistance.", "horizon": "0-6 months"},
+    {"rank": 3, "driver": "Visitor region (10.8%)", "initiative": "Multilingual assistant and international pathway", "detail": "Spanish first, then top non-English languages seen in traffic; route trade questions to FAS resources.", "horizon": "3-9 months"},
+    {"rank": 4, "driver": "Returning-visitor share (8.3%)", "initiative": "Bring people back: alerts and saved searches", "detail": "Each +10 points of returning visitors raises the odds of engagement ~10%. Offer topic/state alerts for news, programs and deadlines.", "horizon": "3-6 months"},
+    {"rank": 5, "driver": "Content area x device (5.2%)", "initiative": "Page-specific fixes", "detail": "Press Releases desktop summaries and filters; Product of USA mobile Q&A; Grants & Loans sticky mobile apply/contact buttons.", "horizon": "0-3 months"},
+    {"rank": 6, "driver": "Season and events (2.6%)", "initiative": "Surge-ready answers", "detail": "Traffic surges (e.g. US homepage, 1-3 Oct 2025) need a rapid-response FAQ and chatbot knowledge update within 24 hours.", "horizon": "Ongoing"},
+    {"rank": 7, "driver": "Measurement", "initiative": "Measure self-service directly", "detail": "Add GA4 key events for task completion (apply clicks, form downloads, office-locator use) so future models predict real task success, not engagement as a proxy.", "horizon": "0-3 months"}
+  ]
+}

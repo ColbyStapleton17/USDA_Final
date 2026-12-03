@@ -1,0 +1,475 @@
+{
+  "bot_summary": {
+    "total_sessions": 15218418,
+    "flagged_sessions": 7626437,
+    "flagged_share": 0.5011320493365342,
+    "flagged_rows": 1317,
+    "rows": 36502,
+    "engagement_all": 0.38260008366178405,
+    "engagement_human": 0.5459470986558054,
+    "engagement_flagged": 0.21999106529038395
+  },
+  "bot_top_groups": [
+    {
+      "content_area": "Radio",
+      "country": "Singapore",
+      "device": "desktop",
+      "sessions": 3076187,
+      "engaged": 1007436,
+      "days": 59,
+      "first": "2026-04-25",
+      "last": "2026-08-21",
+      "engagement_rate": 0.32749504500214066
+    },
+    {
+      "content_area": "Radio",
+      "country": "China",
+      "device": "desktop",
+      "sessions": 2249552,
+      "engaged": 73054,
+      "days": 115,
+      "first": "2025-09-09",
+      "last": "2026-08-13",
+      "engagement_rate": 0.032474910559969275
+    },
+    {
+      "content_area": "Radio",
+      "country": "United States",
+      "device": "desktop",
+      "sessions": 672655,
+      "engaged": 13311,
+      "days": 52,
+      "first": "2025-09-08",
+      "last": "2026-09-02",
+      "engagement_rate": 0.019788747574908387
+    },
+    {
+      "content_area": "Radio",
+      "country": "Vietnam",
+      "device": "desktop",
+      "sessions": 451412,
+      "engaged": 109076,
+      "days": 22,
+      "first": "2026-06-08",
+      "last": "2026-08-21",
+      "engagement_rate": 0.24163292070215237
+    },
+    {
+      "content_area": "Radio",
+      "country": "Brazil",
+      "device": "desktop",
+      "sessions": 179698,
+      "engaged": 109670,
+      "days": 38,
+      "first": "2026-05-27",
+      "last": "2026-09-01",
+      "engagement_rate": 0.6103017284555198
+    },
+    {
+      "content_area": "Radio",
+      "country": "Bangladesh",
+      "device": "desktop",
+      "sessions": 104865,
+      "engaged": 37800,
+      "days": 24,
+      "first": "2026-06-07",
+      "last": "2026-08-22",
+      "engagement_rate": 0.3604634530110142
+    },
+    {
+      "content_area": "Radio",
+      "country": "Pakistan",
+      "device": "desktop",
+      "sessions": 92919,
+      "engaged": 41032,
+      "days": 22,
+      "first": "2026-06-08",
+      "last": "2026-08-20",
+      "engagement_rate": 0.44158891077174744
+    },
+    {
+      "content_area": "Homepage",
+      "country": "Netherlands",
+      "device": "desktop",
+      "sessions": 60071,
+      "engaged": 1916,
+      "days": 211,
+      "first": "2025-09-08",
+      "last": "2026-09-05",
+      "engagement_rate": 0.031895590218241746
+    },
+    {
+      "content_area": "Radio",
+      "country": "Mexico",
+      "device": "desktop",
+      "sessions": 51174,
+      "engaged": 24003,
+      "days": 18,
+      "first": "2026-06-07",
+      "last": "2026-08-21",
+      "engagement_rate": 0.4690467815687654
+    },
+    {
+      "content_area": "Radio",
+      "country": "Canada",
+      "device": "desktop",
+      "sessions": 46771,
+      "engaged": 9334,
+      "days": 16,
+      "first": "2026-06-06",
+      "last": "2026-08-03",
+      "engagement_rate": 0.19956810844326614
+    }
+  ],
+  "bot_by_area": {
+    "Disaster Resources": 0.0,
+    "Grants and Loans": 0.0,
+    "Homepage": 0.0232,
+    "Press Releases": 0.0623,
+    "Product of USA": 0.0,
+    "Radio": 0.8567,
+    "Veterans": 0.0
+  },
+  "rule_hits_sessions": {
+    "r_spike": 8838835,
+    "r_no_return": 5990856,
+    "r_short": 5070363,
+    "r_low_engagement": 3206942,
+    "r_single_page": 6322048,
+    "r_one_user_per_session": 6520190
+  },
+  "glm_summary": {
+    "n_rows": 34458,
+    "n_sessions": 7569666,
+    "dispersion": 32.82701660127804,
+    "pseudo_r2_deviance": 0.2644397724526606
+  },
+  "factor_importance_glm": [
+    {
+      "factor": "Content area",
+      "deviance_increase": 173665.11877030553,
+      "share_of_explained": 0.36581381295045134,
+      "F": 5290.310748602854
+    },
+    {
+      "factor": "Device",
+      "deviance_increase": 54203.86383093125,
+      "share_of_explained": 0.11417676874344462,
+      "F": 1651.1967715281492
+    },
+    {
+      "factor": "Visitor region",
+      "deviance_increase": 51165.52536616335,
+      "share_of_explained": 0.10777671450859955,
+      "F": 1558.6407375250587
+    },
+    {
+      "factor": "Returning-visitor share",
+      "deviance_increase": 39208.41026747553,
+      "share_of_explained": 0.08258986122965362,
+      "F": 1194.394566637196
+    },
+    {
+      "factor": "Content area x device",
+      "deviance_increase": 24586.110676875338,
+      "share_of_explained": 0.05178897729154932,
+      "F": 748.9596442924435
+    },
+    {
+      "factor": "Season",
+      "deviance_increase": 12448.794941971311,
+      "share_of_explained": 0.026222543574705933,
+      "F": 379.2240730608047
+    },
+    {
+      "factor": "Weekend vs weekday",
+      "deviance_increase": 4964.815762534738,
+      "share_of_explained": 0.01045804821111769,
+      "F": 151.24175988449235
+    }
+  ],
+  "validation_temporal": {
+    "train_period": "2025-09-08 to 2026-05-31",
+    "test_period": "2026-06-01 to 2026-09-07",
+    "train_rows": 23348,
+    "test_rows": 11110,
+    "baseline": {
+      "weighted_MAE": 0.19872793874373315,
+      "session_AUC": 0.5
+    },
+    "logistic_glm": {
+      "weighted_MAE": 0.20254171560371992,
+      "session_AUC": 0.588970374910722
+    },
+    "random_forest": {
+      "weighted_MAE": 0.17074129122701187,
+      "session_AUC": 0.634915368207849
+    }
+  },
+  "validation_cv5_auc": {
+    "logistic_glm": {
+      "mean": 0.6393237312023855,
+      "sd": 0.01591119575132322
+    },
+    "random_forest": {
+      "mean": 0.6665302056408184,
+      "sd": 0.016400233847756605
+    }
+  },
+  "factor_importance_rf": {
+    "Returning-visitor share": 0.4170344660788427,
+    "Content area": 0.32040553855331044,
+    "Season": 0.10800200636237377,
+    "Visitor region": 0.09726822914876615,
+    "Device": 0.04508952686910384,
+    "Weekend vs weekday": 0.012200232987603102
+  },
+  "observed": {
+    "by_area": {
+      "Grants and Loans": 0.7522698174829847,
+      "Homepage": 0.5744341280941024,
+      "Press Releases": 0.524026433950862,
+      "Product of USA": 0.5146952432627961,
+      "Radio": 0.3627848151928118,
+      "Veterans": 0.6370234178440101
+    },
+    "by_device": {
+      "desktop": 0.5519332524353265,
+      "mobile": 0.531827286046712,
+      "tablet": 0.6990452126007083
+    },
+    "by_region": {
+      "Africa & Middle East": 0.535091044003267,
+      "Asia-Pacific": 0.35223029390143545,
+      "Canada & Mexico": 0.5808763769043214,
+      "Europe & Central Asia": 0.41161893974408215,
+      "Latin America & Caribbean": 0.5565870874329527,
+      "United States": 0.5853313471122282
+    },
+    "by_season": {
+      "Fall": 0.541275055340224,
+      "Spring": 0.5373502744753385,
+      "Summer": 0.5554440570130603,
+      "Winter": 0.5503604461124167
+    },
+    "by_area_device": {
+      "Grants and Loans | desktop": 0.8207248489897938,
+      "Grants and Loans | mobile": 0.712471798333659,
+      "Grants and Loans | tablet": 0.613975681083577,
+      "Homepage | desktop": 0.616521309935856,
+      "Homepage | mobile": 0.5230288664792593,
+      "Homepage | tablet": 0.7150712574095094,
+      "Press Releases | desktop": 0.49226944253708294,
+      "Press Releases | mobile": 0.7022068520852262,
+      "Press Releases | tablet": 0.6916666666666667,
+      "Product of USA | desktop": 0.5711777726891077,
+      "Product of USA | mobile": 0.42930269593902853,
+      "Product of USA | tablet": 0.5625,
+      "Radio | desktop": 0.3749127826600227,
+      "Radio | mobile": 0.21640494137353433,
+      "Radio | tablet": 0.0,
+      "Veterans | desktop": 0.6839418924224578,
+      "Veterans | mobile": 0.6221958300343099,
+      "Veterans | tablet": 0.6028708133971292
+    },
+    "sessions_by_area": {
+      "Grants and Loans": 375691,
+      "Homepage": 5450571,
+      "Press Releases": 461679,
+      "Product of USA": 22116,
+      "Radio": 1249275,
+      "Veterans": 10334
+    }
+  },
+  "returning_or_per_10pts": 1.103408954519835,
+  "weekend_or": 0.8683328811696663,
+  "profiles": [
+    {
+      "profile": "P1 Program Seeker",
+      "sessions": 376659,
+      "engaged": 283884,
+      "pred_w": 0.7499241068326301,
+      "mobile_share": 0.6254569783278775,
+      "us_share": 1.0,
+      "returning": 0.26953454861578924,
+      "observed_rate": 0.7536896768695293,
+      "share_of_human_sessions": 0.049758998613677274,
+      "bounce_rate": 0.24631032313047038,
+      "exit_rate": 0.44733565373454504,
+      "avg_session_duration": 111.62274633233058,
+      "views_per_session": 1.127199934157948,
+      "tier": "Well served",
+      "lost_engaged_vs_avg": 0.0
+    },
+    {
+      "profile": "P2 Mobile News Follower",
+      "sessions": 54474,
+      "engaged": 38476,
+      "pred_w": 0.7252286055277178,
+      "mobile_share": 1.0,
+      "us_share": 1.0,
+      "returning": 0.4466196415409224,
+      "observed_rate": 0.7063186107133679,
+      "share_of_human_sessions": 0.007196354502299045,
+      "bounce_rate": 0.29368138928663184,
+      "exit_rate": 0.6392407387010317,
+      "avg_session_duration": 85.67596981390018,
+      "views_per_session": 1.7139736388001579,
+      "tier": "Well served",
+      "lost_engaged_vs_avg": 0.0
+    },
+    {
+      "profile": "P3 Desktop Homepage Navigator",
+      "sessions": 2387863,
+      "engaged": 1549276,
+      "pred_w": 0.6328406517679205,
+      "mobile_share": 0.014603852901108648,
+      "us_share": 1.0,
+      "returning": 0.30074273905027094,
+      "observed_rate": 0.6488127668965933,
+      "share_of_human_sessions": 0.31545156681946074,
+      "bounce_rate": 0.35118723310340627,
+      "exit_rate": 0.6594063394759248,
+      "avg_session_duration": 223.34410687793095,
+      "views_per_session": 1.0933495765879322,
+      "tier": "Well served",
+      "lost_engaged_vs_avg": 0.0
+    },
+    {
+      "profile": "P4 Mobile Homepage Navigator",
+      "sessions": 2327961,
+      "engaged": 1215554,
+      "pred_w": 0.5260247383720578,
+      "mobile_share": 1.0,
+      "us_share": 1.0,
+      "returning": 0.20972704018927724,
+      "observed_rate": 0.5221539364276292,
+      "share_of_human_sessions": 0.3075381397276974,
+      "bounce_rate": 0.4778460635723704,
+      "exit_rate": 0.803594647848482,
+      "avg_session_duration": 267.5063165781234,
+      "views_per_session": 1.1398335281389966,
+      "tier": "Partially served",
+      "lost_engaged_vs_avg": 53573.17489662023
+    },
+    {
+      "profile": "P5 Desktop News Scanner",
+      "sessions": 232458,
+      "engaged": 133055,
+      "pred_w": 0.5623355087464549,
+      "mobile_share": 0.0,
+      "us_share": 1.0,
+      "returning": 0.45737470739447467,
+      "observed_rate": 0.5723829681060665,
+      "share_of_human_sessions": 0.030709148858087003,
+      "bounce_rate": 0.427617031893933,
+      "exit_rate": 0.6701683745020606,
+      "avg_session_duration": 112.28631823408463,
+      "views_per_session": 1.5515017766650274,
+      "tier": "Partially served",
+      "lost_engaged_vs_avg": 0.0
+    },
+    {
+      "profile": "P6 Consumer Label Checker",
+      "sessions": 19515,
+      "engaged": 10193,
+      "pred_w": 0.5255970516923667,
+      "mobile_share": 0.41393799641301565,
+      "us_share": 1.0,
+      "returning": 0.3183281359269223,
+      "observed_rate": 0.5223161670509864,
+      "share_of_human_sessions": 0.002578052981465761,
+      "bounce_rate": 0.4776838329490134,
+      "exit_rate": 0.8155265180630284,
+      "avg_session_duration": 155.73152200169136,
+      "views_per_session": 1.043658724058413,
+      "tier": "Partially served",
+      "lost_engaged_vs_avg": 445.93115825718183
+    },
+    {
+      "profile": "P7 International Visitor",
+      "sessions": 921461,
+      "engaged": 443075,
+      "pred_w": 0.5153370195951827,
+      "mobile_share": 0.2089247401680592,
+      "us_share": 0.0,
+      "returning": 0.2155029107673426,
+      "observed_rate": 0.4808396665729749,
+      "share_of_human_sessions": 0.1217307342226196,
+      "bounce_rate": 0.519160333427025,
+      "exit_rate": 0.7363881922295138,
+      "avg_session_duration": 202.0908864995168,
+      "views_per_session": 1.8229181701667219,
+      "tier": "Partially served",
+      "lost_engaged_vs_avg": 59274.994569245195
+    },
+    {
+      "profile": "P8 Radio Listener",
+      "sessions": 1249275,
+      "engaged": 453218,
+      "pred_w": 0.36278481519288347,
+      "mobile_share": 0.07648276000080047,
+      "us_share": 0.22052550479277983,
+      "returning": 0.1617481858419469,
+      "observed_rate": 0.3627848151928118,
+      "share_of_human_sessions": 0.16503700427469323,
+      "bounce_rate": 0.6372151848071878,
+      "exit_rate": 0.5830029417061896,
+      "avg_session_duration": 72.12643173249924,
+      "views_per_session": 0.7071733605491161,
+      "tier": "Underserved",
+      "lost_engaged_vs_avg": 227845.32168750913
+    }
+  ],
+  "overall_human_core_rate": 0.5451668541254,
+  "overview": {
+    "areas": 7,
+    "countries": 211,
+    "device_share": {
+      "desktop": 0.8044215239718083,
+      "mobile": 0.192383728716086,
+      "smart tv": 1.563894486273146e-05,
+      "tablet": 0.0031791083672429027
+    },
+    "us_share": 0.41912378803105554,
+    "area_sessions": {
+      "Disaster Resources": 22315,
+      "Grants and Loans": 375691,
+      "Homepage": 5579781,
+      "Press Releases": 492373,
+      "Product of USA": 22116,
+      "Radio": 8715808,
+      "Veterans": 10334
+    },
+    "area_engagement_all": {
+      "Disaster Resources": 0.8106206587497199,
+      "Grants and Loans": 0.7522698174829847,
+      "Homepage": 0.5625172385797937,
+      "Press Releases": 0.4971759215066626,
+      "Product of USA": 0.5146952432627961,
+      "Radio": 0.2432789937547959,
+      "Veterans": 0.6370234178440101
+    },
+    "top_countries": {
+      "United States": 6378401,
+      "Singapore": 3113243,
+      "China": 2650984,
+      "Vietnam": 551372,
+      "Brazil": 249841,
+      "India": 153384,
+      "Bangladesh": 119328,
+      "Canada": 116897,
+      "Netherlands": 108083,
+      "Pakistan": 106407
+    },
+    "human_device_share": {
+      "desktop": 0.6099313209556241,
+      "mobile": 0.38366468514607716,
+      "smart tv": 3.1348866652853843e-05,
+      "tablet": 0.0063726450316458905
+    },
+    "human_us_share": 0.749927851505424,
+    "human_returning_share": 0.23591367040866495,
+    "human_sessions": 7591981
+  }
+}
