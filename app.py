@@ -20,7 +20,24 @@ import statsmodels.api as sm
 import statsmodels.formula.api as smf
 
 ROOT = Path(__file__).parent
-DATA = ROOT / "data"
+
+
+def find_data_dir() -> Path:
+    """Locate the folder holding the app's data files, wherever it landed in
+    the repo (data/, the repo root, or a nested upload folder)."""
+    if (ROOT / "data" / "usda_scored.csv").exists():
+        return ROOT / "data"
+    hits = sorted(ROOT.rglob("usda_scored.csv"), key=lambda p: len(p.parts))
+    if hits:
+        return hits[0].parent
+    files = sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*")
+                   if p.is_file() and ".git" not in p.parts)
+    st.error("Data files not found. `usda_scored.csv` must be in the repository "
+             "(ideally in a folder named `data` next to app.py). Files the app "
+             "can see:")
+    st.code("\n".join(files[:200]) or "(none)")
+    st.stop()
+
 CORE = ["Grants and Loans", "Veterans", "Homepage", "Press Releases",
         "Product of USA", "Radio"]
 BLUE, ORANGE, GREEN, YELLOW, RED = "#257de0", "#f47230", "#008a17", \
@@ -34,6 +51,7 @@ DEFAULT_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b",
 
 st.set_page_config(page_title="USDA.gov Engagement Intelligence | Group 1",
                    page_icon="🌾", layout="wide")
+DATA = find_data_dir()
 
 
 # ----------------------------------------------------------------------
