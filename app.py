@@ -88,8 +88,30 @@ def load():
     prof = pd.read_csv(DATA / "user_profiles.csv")
     fr = pd.read_csv(DATA / "friction_map.csv")
     coefs = pd.read_csv(DATA / "glm_coefficients.csv", index_col=0)
-    dap_path = DATA / "usda_wide_dap.json"
-    dap = json.loads(dap_path.read_text()) if dap_path.exists() else None
+    # find the USDA-wide file wherever it was uploaded, even if the browser
+    # renamed it (e.g. "usda_wide_dap (1).json")
+    cands = ([DATA / "usda_wide_dap.json"]
+             + sorted(ROOT.rglob("usda_wide_dap*.json"),
+                      key=lambda p: len(p.parts)))
+    dap = None
+    for pth in cands:
+        if pth.exists():
+            try:
+                dap = json.loads(pth.read_text())
+                break
+            except Exception:
+                continue
+    if dap is None:  # built-in fallback: the team's midterm DAP figures
+        dap = {
+            "source": "U.S. General Services Administration, Digital Analytics "
+                      "Program (analytics.usa.gov), Department of Agriculture view",
+            "reporting_period": "Last 30 days as of October 20, 2026 (approx. "
+                                "September 20 – October 20, 2026)",
+            "scope": "All USDA public websites that participate in DAP (USDA.gov "
+                     "plus agency sites), not only the seven USDA.gov content "
+                     "areas in the GA4 export",
+            "metrics": {"desktop_share": 0.807, "engaged_session_rate": 0.296,
+                        "international_share": 0.487}}
     return scored, mf, res, rec, prof, fr, coefs, dap
 
 
