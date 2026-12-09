@@ -88,7 +88,9 @@ def load():
     prof = pd.read_csv(DATA / "user_profiles.csv")
     fr = pd.read_csv(DATA / "friction_map.csv")
     coefs = pd.read_csv(DATA / "glm_coefficients.csv", index_col=0)
-    return scored, mf, res, rec, prof, fr, coefs
+    dap_path = DATA / "usda_wide_dap.json"
+    dap = json.loads(dap_path.read_text()) if dap_path.exists() else None
+    return scored, mf, res, rec, prof, fr, coefs, dap
 
 
 @st.cache_resource
@@ -109,12 +111,19 @@ def kpi(col, label, value, help_=None):
     col.metric(label, value, help=help_)
 
 
+def dl(df: pd.DataFrame, name: str, label: str = "⬇ Download data (CSV)",
+       where=st):
+    """Download button for the data behind a chart."""
+    where.download_button(label, df.to_csv(index=False).encode("utf-8"),
+                          f"{name}.csv", "text/csv", key=f"dl_{name}")
+
+
 def fmt_m(x):
     return f"{x/1e6:.2f}M" if x >= 1e6 else f"{x/1e3:.0f}K"
 
 
 gate()
-scored, mf, R, REC, PROF, FR, COEFS = load()
+scored, mf, R, REC, PROF, FR, COEFS, DAP = load()
 model = glm(mf)
 
 # ----------------------------------------------------------------------
@@ -125,13 +134,32 @@ with st.sidebar:
     st.caption("Group 1 · Final project · Data: GA4 export, "
                "8 Sep 2025 – 7 Sep 2026")
     st.divider()
-    st.markdown("**Filters** (Overview & Bot views)")
-    areas = st.multiselect("Content areas", sorted(scored.content_area.unique()),
-                           default=sorted(scored.content_area.unique()))
+    st.markdown("**Filters** (Overview & Bot screening tabs)")
+    ALL_AREAS = sorted(scored.content_area.unique())
+    if "areas" not in st.session_state:
+        st.session_state.areas = ALL_AREAS
+    st.markdown("Content areas: click to turn on or off")
+    b1, b2, b3 = st.columns(3)
+    if b1.button("All", width="stretch"):
+        st.session_state.areas = ALL_AREAS
+    if b2.button("None", width="stretch"):
+        st.session_state.areas = []
+    if b3.button("Core 6", width="stretch",
+                 help="The six pages in the predictive model"):
+        st.session_state.areas = [a for a in ALL_AREAS
+                                  if a != "Disaster Resources"]
+    if hasattr(st, "pills"):
+        areas = st.pills("Content areas", ALL_AREAS, selection_mode="multi",
+                         key="areas", label_visibility="collapsed")
+    else:
+        areas = st.multiselect("Content areas", ALL_AREAS, key="areas",
+                               label_visibility="collapsed")
+    areas = list(areas or [])
     d0, d1 = scored.date.min().date(), scored.date.max().date()
     dr = st.date_input("Date range", (d0, d1), min_value=d0, max_value=d1)
     traffic = st.radio("Traffic", ["Likely human", "All traffic",
                                    "Likely automated"], index=0)
+    sidebar_dl = st.container()
     st.divider()
     st.caption("Engagement rate = engaged sessions ÷ sessions (GA4: 10+ s, "
                "2+ views, or a key event). Used as the proxy for "
@@ -144,6 +172,17 @@ else:
 view = scored[scored.content_area.isin(areas) & scored.date.between(start, end)]
 if traffic != "All traffic":
     view = view[view.traffic_class == traffic]
+
+with sidebar_dl:
+    st.caption(f"{len(view):,} rows · {view.sessions.sum():,} sessions match "
+               "these filters")
+    st.download_button(
+        "⬇ Download filtered data (CSV)",
+        view.drop(columns=[c for c in view.columns if c.startswith("r_")]
+                  + ["iso_score", "iso_anomaly", "spike_ratio"],
+                  errors="ignore").to_csv(index=False).encode("utf-8"),
+        "usda_filtered_data.csv", "text/csv", width="stretch",
+        disabled=view.empty)
 
 # ----------------------------------------------------------------------
 # header
@@ -162,16 +201,88 @@ kpi(c[4], "Human traffic on mobile",
     f"vs {R['overview']['device_share']['mobile']:.0%} in raw data")
 
 tabs = st.tabs(["📊 Overview", "🤖 Bot screening", "🔮 Predictive drivers",
-                "👥 User profiles", "🧭 Friction map", "💬 AI Strategy Assistant",
+                "👥 User profiles", "🧭 Where users struggle", "💬 AI Strategy Assistant",
                 "ℹ️ Method & data"])
 
 # ----------------------------------------------------------------------
 # 1. OVERVIEW
 # ----------------------------------------------------------------------
 with tabs[0]:
-    st.subheader("System-wide overview: seven USDA.gov content areas")
+    # ---------- Layer 1: USDA-wide ecosystem (GSA DAP) ----------
+    st.subheader("1 · USDA-wide web ecosystem (all USDA public websites)")
+    if DAP:
+        m = DAP["metrics"]
+        st.caption(f"Source: {DAP['source']}. **Reporting period: "
+                   f"{DAP['reporting_period']}.** Scope: {DAP['scope']}.")
+        c = st.columns(3)
+        kpi(c[0], "Desktop share of USDA-wide traffic",
+            f"{m['desktop_share']:.1%}")
+        kpi(c[1], "Engaged-session rate, USDA-wide",
+            f"{m['engaged_session_rate']:.1%}")
+        kpi(c[2], "International share of USDA-wide traffic",
+            f"{m['international_share']:.1%}")
+        ov = R["overview"]
+        comp = pd.DataFrame([
+            {"Metric": "Desktop share", "Source":
+             "USDA-wide (GSA DAP, 30 days to 20 Oct 2026)",
+             "Value": m["desktop_share"]},
+            {"Metric": "Desktop share", "Source":
+             "USDA.gov 7 areas, raw (Sep 2025–Sep 2026)",
+             "Value": ov["device_share"]["desktop"]},
+            {"Metric": "Desktop share", "Source":
+             "USDA.gov 7 areas, likely human",
+             "Value": ov["human_device_share"]["desktop"]},
+            {"Metric": "Engagement rate", "Source":
+             "USDA-wide (GSA DAP, 30 days to 20 Oct 2026)",
+             "Value": m["engaged_session_rate"]},
+            {"Metric": "Engagement rate", "Source":
+             "USDA.gov 7 areas, raw (Sep 2025–Sep 2026)",
+             "Value": R["bot_summary"]["engagement_all"]},
+            {"Metric": "Engagement rate", "Source":
+             "USDA.gov 7 areas, likely human",
+             "Value": R["bot_summary"]["engagement_human"]},
+            {"Metric": "International share", "Source":
+             "USDA-wide (GSA DAP, 30 days to 20 Oct 2026)",
+             "Value": m["international_share"]},
+            {"Metric": "International share", "Source":
+             "USDA.gov 7 areas, raw (Sep 2025–Sep 2026)",
+             "Value": 1 - ov["us_share"]},
+            {"Metric": "International share", "Source":
+             "USDA.gov 7 areas, likely human",
+             "Value": 1 - ov["human_us_share"]},
+        ])
+        fig = px.bar(comp, x="Metric", y="Value", color="Source",
+                     barmode="group", text=comp.Value.map("{:.0%}".format),
+                     color_discrete_sequence=["#7a8b7c", ORANGE, BLUE],
+                     title="USDA-wide ecosystem vs the USDA.gov pages we "
+                           "analysed (different reporting periods)",
+                     labels={"Value": "", "Metric": "", "Source": ""})
+        fig.update_yaxes(tickformat=".0%", range=[0, 1])
+        fig.update_layout(height=400, legend=dict(orientation="h", y=-0.15))
+        st.plotly_chart(fig, width="stretch")
+        dl(comp, "usda_wide_vs_usda_gov")
+        st.info(
+            "**What this tells USDA.** The USDA-wide profile (mostly desktop, "
+            "about half international, under 30% engaged) looks like our "
+            "**raw** USDA.gov data, which our screening shows is about half "
+            "automated. Once likely bots are removed, USDA.gov's audience is "
+            "three-quarters US, 38% mobile, with 55% engagement. DAP does not "
+            "screen bots the same way, so **USDA-wide figures are likely "
+            "affected by automated traffic too**. That is a hypothesis to "
+            "test with agency-level data, not a finding.")
+    else:
+        st.warning("USDA-wide figures not loaded (data/usda_wide_dap.json "
+                   "missing).")
+
+    st.divider()
+    # ---------- Layer 2: USDA.gov content areas (GA4 export) ----------
+    st.subheader("2 · USDA.gov main content areas (GA4 export, "
+                 "8 Sep 2025 – 7 Sep 2026)")
+    st.caption("Uses the sidebar filters. Seven content areas: the six core "
+               "pages plus Disaster Resources.")
     if view.empty:
-        st.warning("No data for these filters.")
+        st.warning("No data for these filters. Pick at least one content "
+                   "area in the sidebar.")
     else:
         c = st.columns(4)
         kpi(c[0], "Sessions", fmt_m(view.sessions.sum()))
@@ -182,7 +293,9 @@ with tabs[0]:
 
         mon = (scored[scored.content_area.isin(areas)
                       & scored.date.between(start, end)]
-               .groupby(["year_month", "traffic_class"]).sessions.sum()
+               .groupby(["year_month", "traffic_class"])
+               .agg(sessions=("sessions", "sum"),
+                    engaged_sessions=("engaged_sessions", "sum"))
                .reset_index())
         fig = px.line(mon, x="year_month", y="sessions", color="traffic_class",
                       markers=True, color_discrete_map={
@@ -192,6 +305,7 @@ with tabs[0]:
                       title="Monthly sessions: human vs likely automated")
         fig.update_layout(hovermode="x unified", height=380)
         st.plotly_chart(fig, width="stretch")
+        dl(mon, "monthly_sessions")
         st.caption("Automated traffic surges April–August 2026 (Radio page). "
                    "The human spike in October 2025 is concentrated on the US "
                    "homepage (1–3 Oct).")
@@ -199,6 +313,7 @@ with tabs[0]:
         a, b = st.columns(2)
         ar = (view.groupby("content_area")
               .apply(lambda g: pd.Series({"sessions": g.sessions.sum(),
+                                          "engaged_sessions": g.engaged_sessions.sum(),
                                           "engagement": rate(g)}),
                      include_groups=False).reset_index()
               .sort_values("engagement"))
@@ -211,26 +326,33 @@ with tabs[0]:
                      color_discrete_sequence=[BLUE])
         fig.update_xaxes(tickformat=".0%", range=[0, 1])
         a.plotly_chart(fig, width="stretch")
+        dl(ar, "engagement_by_content_area", where=a)
 
-        dv = view.groupby("device").sessions.sum().reset_index()
+        dv = (view.groupby("device")
+              .agg(sessions=("sessions", "sum"),
+                   engaged_sessions=("engaged_sessions", "sum"))
+              .reset_index())
+        dv["share"] = dv.sessions / dv.sessions.sum()
         fig = px.pie(dv, names="device", values="sessions", hole=.55,
                      title="Sessions by device",
                      color_discrete_sequence=[BLUE, ORANGE, "#00b894",
                                               YELLOW])
         b.plotly_chart(fig, width="stretch")
+        dl(dv, "sessions_by_device", where=b)
 
         top = (view.groupby("country")
                .apply(lambda g: pd.Series({"sessions": g.sessions.sum(),
+                                           "engaged_sessions": g.engaged_sessions.sum(),
                                            "engagement": rate(g)}),
                       include_groups=False)
-               .sort_values("sessions", ascending=False).head(12)
-               .reset_index())
-        fig = px.bar(top, x="country", y="sessions",
+               .sort_values("sessions", ascending=False).reset_index())
+        fig = px.bar(top.head(12), x="country", y="sessions",
                      hover_data={"engagement": ":.1%"},
-                     text=top.engagement.map("{:.0%}".format),
+                     text=top.head(12).engagement.map("{:.0%}".format),
                      title="Top countries by sessions (label = engagement rate)",
                      color_discrete_sequence=[BLUE])
         st.plotly_chart(fig, width="stretch")
+        dl(top, "sessions_by_country", "⬇ Download all countries (CSV)")
 
 # ----------------------------------------------------------------------
 # 2. BOTS
@@ -261,6 +383,7 @@ with tabs[1]:
                  title="Share of sessions flagged, by content area")
     fig.update_xaxes(tickformat=".0%", range=[0, 1])
     b.plotly_chart(fig, width="stretch")
+    dl(ba, "share_flagged_by_area", where=b)
 
     g = pd.DataFrame(R["bot_top_groups"])
     g["engagement_rate"] = g.engagement_rate.map("{:.1%}".format)
@@ -287,6 +410,10 @@ with tabs[1]:
                              "traffic_class": ""}, size_max=40, height=420)
     fig.update_yaxes(tickformat=".0%")
     st.plotly_chart(fig, width="stretch")
+    dl(sub[["date", "content_area", "country", "device", "sessions",
+            "engaged_sessions", "engagement_rate", "avg_session_duration",
+            "returning_share", "rule_score", "iso_anomaly", "traffic_class"]],
+       f"daily_rows_{area.lower().replace(' ', '_')}")
     st.info("Flags mark *potentially* automated traffic, not confirmed bots. "
             "Some residual automated traffic likely remains in Radio "
             "(e.g. China desktop) and is noted as a limitation.")
@@ -312,6 +439,9 @@ with tabs[2]:
                  title="Ranked drivers (logistic regression)")
     fig.update_xaxes(tickformat=".0%")
     a.plotly_chart(fig, width="stretch")
+    dl(fi[["factor", "share_of_explained", "deviance_increase", "F"]]
+       .sort_values("share_of_explained", ascending=False),
+       "driver_importance", where=a)
     v = R["validation_temporal"]; cv = R["validation_cv5_auc"]
     val = pd.DataFrame({
         "Model": ["Baseline (average rate)", "Logistic regression",
@@ -348,6 +478,7 @@ with tabs[2]:
                  title="Engagement by content area × device (human traffic)")
     fig.update_yaxes(tickformat=".0%", range=[0, 1])
     st.plotly_chart(fig, width="stretch")
+    dl(ad, "engagement_by_area_and_device")
 
     st.markdown("#### What-if: predicted engagement for a visitor segment")
     c = st.columns(6)
@@ -378,6 +509,55 @@ with tabs[2]:
             {"odds_ratio": "{:.2f}", "p": "{:.3g}"}), width="stretch")
         st.caption("Reference levels: Homepage, desktop, United States, Fall, "
                    "weekday. Returning level = per +10 pts returning share.")
+        dl(t.reset_index().rename(columns={"index": "term"}), "odds_ratios")
+
+    # ---------- model accuracy ----------
+    st.divider()
+    st.markdown("#### Model accuracy")
+    ca = R.get("validation_cv5_accuracy")
+    if ca and "accuracy" in v["logistic_glm"]:
+        st.markdown(
+            "**Accuracy** = share of sessions the model classifies correctly as "
+            "engaged or not engaged (predict *engaged* when the predicted rate is "
+            "50% or more). Because the data is aggregated, even a perfect model "
+            "cannot beat the **ceiling**: the best possible accuracy with these "
+            "groups.")
+        c = st.columns(4)
+        kpi(c[0], "Baseline (always 'engaged')",
+            f"{v['baseline']['accuracy']:.1%}", "Holdout Jun–Sep 2026")
+        kpi(c[1], "Logistic regression", f"{v['logistic_glm']['accuracy']:.1%}",
+            "Holdout Jun–Sep 2026")
+        kpi(c[2], "Random forest", f"{v['random_forest']['accuracy']:.1%}",
+            "Holdout Jun–Sep 2026")
+        kpi(c[3], "Ceiling (best possible)", f"{v['ceiling_accuracy']:.1%}",
+            "Holdout Jun–Sep 2026")
+        acc = pd.DataFrame({
+            "Model": ["Baseline", "Logistic regression", "Random forest",
+                      "Ceiling (best possible)"],
+            "Holdout accuracy (Jun–Sep 2026)": [
+                v["baseline"]["accuracy"], v["logistic_glm"]["accuracy"],
+                v["random_forest"]["accuracy"], v["ceiling_accuracy"]],
+            "5-fold CV accuracy": [ca["baseline"]["mean"],
+                                   ca["logistic_glm"]["mean"],
+                                   ca["random_forest"]["mean"],
+                                   ca["ceiling"]["mean"]],
+            "Holdout AUC": [0.5, v["logistic_glm"]["session_AUC"],
+                            v["random_forest"]["session_AUC"], None],
+            "5-fold CV AUC": [0.5, cv["logistic_glm"]["mean"],
+                              cv["random_forest"]["mean"], None]})
+        st.dataframe(acc.style.format({
+            "Holdout accuracy (Jun–Sep 2026)": "{:.1%}",
+            "5-fold CV accuracy": "{:.1%}", "Holdout AUC": "{:.3f}",
+            "5-fold CV AUC": "{:.3f}"}, na_rep="–"),
+            hide_index=True, width="stretch")
+        gain = ((ca["random_forest"]["mean"] - ca["baseline"]["mean"])
+                / (ca["ceiling"]["mean"] - ca["baseline"]["mean"]))
+        st.caption(
+            f"In cross-validation the random forest is right "
+            f"{ca['random_forest']['mean']:.0%} of the time vs "
+            f"{ca['baseline']['mean']:.0%} for the baseline, capturing about "
+            f"{gain:.0%} of the improvement that is possible with this data. The "
+            "model is reliable for ranking priorities, not for exact forecasts.")
 
 # ----------------------------------------------------------------------
 # 4. PROFILES
@@ -415,34 +595,80 @@ with tabs[3]:
                         "returning": "{:.0%}", "bounce_rate": "{:.0%}",
                         "exit_rate": "{:.0%}"}),
                  hide_index=True, width="stretch")
+    dl(P.assign(recommended_service=P.profile.map(
+        lambda x: REC["profiles"][x]["service"]),
+        priority=P.profile.map(lambda x: REC["profiles"][x]["priority"])),
+       "user_profiles_with_recommendations")
 
 # ----------------------------------------------------------------------
 # 5. FRICTION
 # ----------------------------------------------------------------------
 with tabs[4]:
-    st.subheader("Content friction map")
+    st.subheader("Where users struggle (content friction map)")
+    avg = R["overall_human_core_rate"]
+    st.markdown(
+        "**What this is.** *Friction* means visitors leave without engaging, "
+        "a sign they did not find what they needed. This view breaks each of "
+        "the six core pages into four visitor groups (desktop or mobile, US or "
+        "international) and shows how well each group engages. "
+        "Human traffic only.")
+    with st.expander("How to read it", expanded=True):
+        st.markdown(
+            f"- **Heat map:** each cell is one page × visitor group. **Darker "
+            f"blue = more engaged (better served); pale = more friction.** The "
+            f"average across all human visitors is **{avg:.0%}**.\n"
+            "- **Bar chart:** turns each pale cell into a number: how many engaged "
+            f"sessions that group *would* have had at the {avg:.0%} average. "
+            "Longer bar = bigger opportunity.\n"
+            "- **Table:** adds the signals behind the friction: bounce rate (left "
+            "after one page), exit rate and average time on page.\n"
+            "- Cells with fewer than 500 sessions are hidden because they are "
+            "too noisy.")
     f = FR.copy()
     f["segment"] = f.device_grp.str.title() + " · " + f.origin
     piv = f.pivot_table(index="content_area", columns="segment",
                         values="engagement_rate").reindex(CORE)
     fig = px.imshow(piv, text_auto=".0%", color_continuous_scale="Blues",
                     zmin=.15, zmax=.9, aspect="auto",
-                    labels={"color": "Engagement"}, height=420)
+                    labels={"color": "Engagement", "x": "Visitor group",
+                            "y": "Page"}, height=420,
+                    title="Engagement by page and visitor group")
     st.plotly_chart(fig, width="stretch")
-    st.markdown("**Where engagement is lost** (engaged sessions short of the "
-                f"{R['overall_human_core_rate']:.0%} average)")
+    dl(piv.reset_index(), "friction_heatmap")
+
     show = f[f.lost_engaged_sessions > 0].sort_values(
         "lost_engaged_sessions", ascending=False)
+    show["label"] = show.content_area + " · " + show.segment
+    fig = px.bar(show.head(10).iloc[::-1], x="lost_engaged_sessions", y="label",
+                 orientation="h", color_discrete_sequence=[ORANGE],
+                 text=show.head(10).iloc[::-1].lost_engaged_sessions.map(
+                     "{:,.0f}".format),
+                 labels={"lost_engaged_sessions":
+                         f"Engaged sessions short of the {avg:.0%} average (per year)",
+                         "label": ""},
+                 title="Biggest opportunities: where engagement is lost",
+                 height=420)
+    st.plotly_chart(fig, width="stretch")
+    top3 = show.head(3)
+    st.success("**Top 3 friction points:** " + "; ".join(
+        f"{r.content_area} ({r.segment}): {r.engagement_rate:.0%} engaged, "
+        f"~{r.lost_engaged_sessions:,.0f} sessions lost"
+        for r in top3.itertuples()))
     st.dataframe(show[["content_area", "device_grp", "origin", "sessions",
                        "engagement_rate", "bounce_rate", "exit_rate",
                        "avg_duration_s", "lost_engaged_sessions"]]
-                 .style.format({"sessions": "{:,.0f}",
-                                "engagement_rate": "{:.0%}",
-                                "bounce_rate": "{:.0%}", "exit_rate": "{:.0%}",
-                                "avg_duration_s": "{:.0f}",
-                                "lost_engaged_sessions": "{:,.0f}"}),
+                 .rename(columns={"content_area": "Page", "device_grp": "Device",
+                                  "origin": "Origin", "sessions": "Sessions",
+                                  "engagement_rate": "Engaged",
+                                  "bounce_rate": "Bounce", "exit_rate": "Exit",
+                                  "avg_duration_s": "Avg seconds",
+                                  "lost_engaged_sessions": "Sessions lost"})
+                 .style.format({"Sessions": "{:,.0f}", "Engaged": "{:.0%}",
+                                "Bounce": "{:.0%}", "Exit": "{:.0%}",
+                                "Avg seconds": "{:.0f}",
+                                "Sessions lost": "{:,.0f}"}),
                  hide_index=True, width="stretch")
-    st.markdown("#### AI roadmap (prioritised by driver strength)")
+    st.markdown("#### What fixes it: AI roadmap (prioritised by driver strength)")
     st.dataframe(pd.DataFrame(REC["roadmap"]), hide_index=True,
                  width="stretch")
 
@@ -488,6 +714,15 @@ logistic {v['logistic_glm']['session_AUC']:.2f}, RF
 RANKED DRIVERS (share of explained deviance):
 {drivers}
 
+MODEL ACCURACY (share of sessions classified correctly): 5-fold CV baseline
+{R.get('validation_cv5_accuracy', {}).get('baseline', {}).get('mean', float('nan')):.0%},
+logistic {R.get('validation_cv5_accuracy', {}).get('logistic_glm', {}).get('mean', float('nan')):.0%},
+random forest {R.get('validation_cv5_accuracy', {}).get('random_forest', {}).get('mean', float('nan')):.0%},
+best possible with aggregated data {R.get('validation_cv5_accuracy', {}).get('ceiling', {}).get('mean', float('nan')):.0%}.
+
+USDA-WIDE ECOSYSTEM (GSA Digital Analytics Program, {DAP['reporting_period'] if DAP else 'n/a'}):
+{('desktop ' + format(DAP['metrics']['desktop_share'], '.1%') + ', engaged sessions ' + format(DAP['metrics']['engaged_session_rate'], '.1%') + ', international ' + format(DAP['metrics']['international_share'], '.1%') + '. These resemble the RAW USDA.gov data (80% desktop, 38% engaged, 58% international), which is ~50% likely automated; after bot screening USDA.gov is 61% desktop, 55% engaged, 25% international. DAP does not screen bots the same way, so USDA-wide figures are likely inflated by automated traffic too (a hypothesis, not a finding).') if DAP else 'not loaded'}
+
 ENGAGEMENT BY AREA (human): {', '.join(f'{k} {v_:.0%}' for k, v_ in R['observed']['by_area'].items())}
 BY REGION: {', '.join(f'{k} {v_:.0%}' for k, v_ in R['observed']['by_region'].items())}
 
@@ -531,6 +766,24 @@ def offline_answer(q: str) -> str:
                     f"- **Recommended service:** {rc['service']}\n"
                     f"- **Action:** {rc['action']}\n"
                     f"- **Why:** {rc['drivers']}\n- **Priority:** {rc['priority']}")
+    if any(w in ql for w in ["usda-wide", "ecosystem", "dap", "gsa", "all usda",
+                             "system-wide", "agency"]) and DAP:
+        m = DAP["metrics"]
+        return (f"**USDA-wide (GSA DAP, {DAP['reporting_period']}):** desktop "
+                f"{m['desktop_share']:.1%}, engaged sessions "
+                f"{m['engaged_session_rate']:.1%}, international "
+                f"{m['international_share']:.1%}. This resembles our raw USDA.gov "
+                "data, which is about half likely automated. After screening, "
+                "USDA.gov is 61% desktop, 55% engaged and 25% international, so "
+                "USDA-wide figures may also be inflated by bots (a hypothesis).")
+    if any(w in ql for w in ["accura", "valid", "reliab", "auc"]):
+        ca = R.get("validation_cv5_accuracy", {})
+        if ca:
+            return (f"5-fold accuracy: baseline {ca['baseline']['mean']:.0%}, "
+                    f"logistic {ca['logistic_glm']['mean']:.0%}, random forest "
+                    f"{ca['random_forest']['mean']:.0%}; best possible with "
+                    f"aggregated data {ca['ceiling']['mean']:.0%}. Good for "
+                    "ranking priorities, not exact forecasts.")
     if any(w in ql for w in ["bot", "automated", "fake", "singapore", "china"]):
         b = R["bot_summary"]
         return (f"{b['flagged_share']:.0%} of sessions were flagged as likely "
@@ -550,14 +803,16 @@ def offline_answer(q: str) -> str:
 with tabs[5]:
     st.subheader("💬 Strategic AI Assistant")
     key = secret("GROQ_API_KEY")
-    with st.expander("Assistant settings", expanded=not key):
-        if not key:
-            key = st.text_input("Groq API key (not stored)", type="password",
-                                help="Or set GROQ_API_KEY in Streamlit secrets")
-        model_name = st.text_input("Groq model",
-                                   secret("GROQ_MODEL", DEFAULT_MODELS[0]))
-        st.caption("Without a key the assistant answers from a built-in "
-                   "rule-based playbook (offline mode).")
+    model_name = secret("GROQ_MODEL", DEFAULT_MODELS[0])
+    # The key lives ONLY in Streamlit secrets: visitors never see or enter it.
+    if key:
+        st.success(f"🟢 AI assistant online · powered by Groq ({model_name}). "
+                   "Ask anything about the findings, profiles or next steps.")
+    else:
+        st.warning("🟠 The AI model is not connected yet, so answers come from "
+                   "the built-in playbook. **App owner:** add `GROQ_API_KEY` in "
+                   "Streamlit Cloud → Manage app → ⋮ → Settings → Secrets, then "
+                   "reboot.")
     st.caption("Try: *Which profile should USDA prioritise first and why?* · "
                "*What service fits the Mobile Homepage Navigator?* · "
                "*How did you separate bots from people?*")

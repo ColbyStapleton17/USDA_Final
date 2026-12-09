@@ -195,15 +195,37 @@
     "test_rows": 11110,
     "baseline": {
       "weighted_MAE": 0.19872793874373315,
-      "session_AUC": 0.5
+      "session_AUC": 0.5,
+      "accuracy": 0.5572436232323491
     },
+    "ceiling_accuracy": 0.714206912327375,
     "logistic_glm": {
       "weighted_MAE": 0.20254171560371992,
-      "session_AUC": 0.588970374910722
+      "session_AUC": 0.588970374910722,
+      "accuracy": 0.5948861954201765
     },
     "random_forest": {
       "weighted_MAE": 0.17074129122701187,
-      "session_AUC": 0.634915368207849
+      "session_AUC": 0.634915368207849,
+      "accuracy": 0.5983674378734636
+    }
+  },
+  "validation_cv5_accuracy": {
+    "baseline": {
+      "mean": 0.5465847135594647,
+      "sd": 0.013823481588392526
+    },
+    "logistic_glm": {
+      "mean": 0.6061409107817457,
+      "sd": 0.02014728047632273
+    },
+    "random_forest": {
+      "mean": 0.6299357555107215,
+      "sd": 0.019432527635591775
+    },
+    "ceiling": {
+      "mean": 0.6846576385752858,
+      "sd": 0.020689141107160067
     }
   },
   "validation_cv5_auc": {
